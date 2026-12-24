@@ -1,3 +1,71 @@
+# v5.0.1
+
+For react-leaflet 5 and React 19, like 5.0.0-rc.0. The component is rewritten, its props are the same.
+
+**Check when you upgrade:** event handlers that were ignored now run, and TypeScript now checks the props.
+
+### Fixed
+
+- `onClusterClick`, `onClusterMouseOver`, `onClusterMouseOut`, `onSpiderfied`, `onUnspiderfied` and `onAnimationEnd` are called. Before, they were silently ignored, and only the short names like `onClick` worked ([#142](https://github.com/yuzhva/react-leaflet-markercluster/issues/142)).
+- Removed markers don't stay on the map ([#220](https://github.com/yuzhva/react-leaflet-markercluster/issues/220)).
+- A popup stays open when the page re-renders or its marker moves ([#225](https://github.com/yuzhva/react-leaflet-markercluster/issues/225)).
+- A cluster that is spread out into its markers stays so when the page re-renders.
+- A new event handler replaces the old one. Before, the first `onClick` was called forever, with its old props and state.
+- A new `iconCreateFunction` redraws the clusters ([#115](https://github.com/yuzhva/react-leaflet-markercluster/issues/115)).
+- `chunkedLoading` also works for markers that are added later ([#76](https://github.com/yuzhva/react-leaflet-markercluster/issues/76)).
+- The component has real TypeScript types, and the package exports the types of its props and events. Before, the component was `any`, so TypeScript found no mistakes in its props.
+- You can import `react-leaflet-markercluster/dist/styles.min.css` again. It was broken since 4.1.2.
+- `require('react-leaflet-markercluster')` works in Node 22.14 and newer. It was broken since 4.1.2.
+
+### Changed
+
+- Markers appear right away. Before, they appeared after 50 ms.
+- The global `L.MarkerClusterGroup` is not patched anymore. Groups that you create yourself with `L.markerClusterGroup()` work as in Leaflet.markercluster.
+
+### For contributors
+
+- The source is TypeScript and has tests.
+- Build, lint and tests run with [@mainset/cli](https://www.npmjs.com/package/@mainset/cli). Dependencies are installed with pnpm.
+- `dist` is not in git anymore. It is built for each release.
+
+# v5.0.0-rc.0
+
+- Support of react-leaflet 5 and React 19, by [@mrkvon](https://github.com/mrkvon) ([#218](https://github.com/yuzhva/react-leaflet-markercluster/pull/218)). Needs Leaflet 1.9.4 or newer.
+
+# v4.2.1
+
+- Code style only, nothing changes for users.
+
+# v4.2.0
+
+- The package has a TypeScript types file.
+
+# v4.1.2
+
+- ES module build, by [@charlieforward9](https://github.com/charlieforward9) ([#214](https://github.com/yuzhva/react-leaflet-markercluster/pull/214)).
+- New path of the styles: `react-leaflet-markercluster/styles`.
+- `dist/index.js` is replaced by `dist/esm/index.js` and `dist/cjs/index.js`.
+
+# v4.1.1
+
+- The npm package has no unnecessary files ([#212](https://github.com/yuzhva/react-leaflet-markercluster/pull/212)).
+
+# v4.1.0
+
+- Markers are added to the group all at once, after 50 ms, by [@olabalboa](https://github.com/olabalboa) ([#86](https://github.com/yuzhva/react-leaflet-markercluster/pull/86)).
+- Example of clustering regions, by [@charlieforward9](https://github.com/charlieforward9) ([#211](https://github.com/yuzhva/react-leaflet-markercluster/pull/211)).
+
+# v4.0.0-rc1
+
+- Support of react-leaflet 4 and React 18 ([#210](https://github.com/yuzhva/react-leaflet-markercluster/pull/210)), with the work of [@changey](https://github.com/changey) ([#194](https://github.com/yuzhva/react-leaflet-markercluster/pull/194)).
+
+# v3.0.0-rc1
+
+- Support of react-leaflet 3 and React 17, by [@CodeCutterUK](https://github.com/CodeCutterUK) ([#124](https://github.com/yuzhva/react-leaflet-markercluster/pull/124), [#125](https://github.com/yuzhva/react-leaflet-markercluster/pull/125)).
+
+<!-- The entries below are kept as they were written -->
+<!-- prettier-ignore-start -->
+
 # v2.0.0
 There are critical changes that touches to the MarkerClusterGroup API:
 **1.** Support of `marker` object `lat` and `lng` keys are removed.
@@ -124,3 +192,5 @@ const markers = [
   and marker `lat` and `lng` object keys.
 - React 16 peerDependency support
 - Updated documentation
+
+<!-- prettier-ignore-end -->

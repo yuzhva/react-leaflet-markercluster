@@ -1,16 +1,20 @@
-import pluginJs from "@eslint/js";
-import eslintConfigPrettier from "eslint-config-prettier";
-import pluginReact from "eslint-plugin-react";
-import storybook from "eslint-plugin-storybook";
-import globals from "globals";
+import {
+  defineConfig,
+  eslintMainsetConfig,
+} from '@mainset/dev-stack-fe/eslint';
+import { globalIgnores } from 'eslint/config';
 
-export default [
-  { files: ["**/*.{js,mjs,cjs,jsx}"] },
-  { ignores: ["dist/**"] },
-  { languageOptions: { globals: globals.browser } },
-  { settings: { react: { version: "detect" } } },
-  pluginJs.configs.recommended,
-  pluginReact.configs.flat.recommended,
-  eslintConfigPrettier,
-  ...storybook.configs["flat/recommended"],
-];
+export default defineConfig([
+  ...eslintMainsetConfig,
+  {
+    rules: {
+      // NOTE: JSX compiles to the automatic runtime (tsconfig's `react-jsx`)
+      'react/react-in-jsx-scope': 'off',
+    },
+  },
+  globalIgnores([
+    'storybook-static',
+    '**/playwright-report',
+    '**/test-results',
+  ]),
+]);

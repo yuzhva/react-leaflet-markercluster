@@ -1,0 +1,63 @@
+name: Deploy docs
+
+# Storybook on GitHub Pages: https://yuzhva.github.io/react-leaflet-markercluster/
+# NOTE: needs Settings → Pages → Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.storybook/**'
+      - 'src/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+  # Allows manual trigger from the Actions tab
+  workflow_dispatch:
+
+# One deploy at a time; a newer run waits instead of cancelling one under way
+concurrency:
+  group: deploy-docs
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build docs
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/install-and-cache-dependencies
+
+      - name: Build docs
+        run: pnpm run build:docs
+
+      - name: Upload docs
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: storybook-static
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write # Required to deploy to Pages
+      id-token: write # Required to prove to Pages which workflow this is
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

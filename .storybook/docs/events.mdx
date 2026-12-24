@@ -1,0 +1,100 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import * as EventsStories from '../examples/events.stories';
+
+<Meta
+  title="Events"
+  summary="Which prop handles which event of a cluster, what the event has, and how to handle clicks on markers."
+/>
+
+# Events
+
+## Events of the clusters
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Leaflet event</th>
+      <th>The event has</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`onClusterClick`, `onClick`</td>
+      <td>`clusterclick`</td>
+      <td>`layer`: the cluster, `latlng`, `originalEvent`</td>
+    </tr>
+    <tr>
+      <td>`onClusterMouseOver`</td>
+      <td>`clustermouseover`</td>
+      <td>the same</td>
+    </tr>
+    <tr>
+      <td>`onClusterMouseOut`</td>
+      <td>`clustermouseout`</td>
+      <td>the same</td>
+    </tr>
+    <tr>
+      <td>`onSpiderfied`</td>
+      <td>`spiderfied`</td>
+      <td>`cluster`, `markers`: the ones spread out</td>
+    </tr>
+    <tr>
+      <td>`onUnspiderfied`</td>
+      <td>`unspiderfied`</td>
+      <td>`cluster`, `markers`</td>
+    </tr>
+    <tr>
+      <td>`onAnimationEnd`</td>
+      <td>`animationend`</td>
+      <td>nothing more</td>
+    </tr>
+  </tbody>
+</table>
+
+Other mouse events work the same way: `onClusterDblClick` is `clusterdblclick`, `onClusterContextMenu` is `clustercontextmenu`.
+
+Useful methods of a cluster (`event.layer`):
+
+- `getChildCount()`: the number of its markers
+- `getAllChildMarkers()`: the markers
+- `getBounds()`: the area they cover
+- `zoomToBounds()`: zooms to them
+- `spiderfy()`: spreads them out
+
+A click on a cluster also zooms to its markers. To handle the click yourself, turn that off with `zoomToBoundsOnClick={false}`.
+
+## The same through eventHandlers
+
+`eventHandlers` takes Leaflet's own event names, as in every react-leaflet component:
+
+```tsx
+<MarkerClusterGroup
+  eventHandlers={{
+    clusterclick(event) {
+      console.log(event.layer.getAllChildMarkers());
+    },
+  }}
+>
+```
+
+## Events of the markers
+
+`<Marker>` and `<Popup>` have no `on...` props, only `eventHandlers`:
+
+<Canvas of={EventsStories.Events} sourceState="shown" />
+
+To handle the clicks on all markers in one place, listen to `click` on the group. `event.layer` is the clicked marker:
+
+```tsx
+<MarkerClusterGroup
+  eventHandlers={{
+    click(event) {
+      console.log(event.layer.getLatLng());
+    },
+  }}
+>
+```
+
+Mind the difference: the prop `onClick` is a click on a cluster, `eventHandlers={{ click }}` is a click on a marker.

@@ -1,0 +1,70 @@
+import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks';
+
+import * as BasicStories from '../examples/basic.stories';
+import fixMarkerImagesCode from '../fix-marker-images.ts?raw';
+
+<Meta
+  title="Getting started"
+  summary="Install the package, render the first map with clusters, fix broken marker images, use it with Next.js."
+/>
+
+# Getting started
+
+`react-leaflet-markercluster` groups the markers of a [react-leaflet](https://react-leaflet.js.org) map into clusters. It is a React wrapper of [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster/tree/v1.5.3), for react-leaflet 5 and React 19.
+
+## 1. Install
+
+```bash
+npm install react-leaflet-markercluster leaflet@1 react-leaflet@5
+npm install --save-dev @types/leaflet # for TypeScript
+```
+
+`leaflet.markercluster` comes with this package, don't install it yourself.
+
+## 2. Render a map
+
+- Import both stylesheets: Leaflet's and the one of the clusters.
+- Give the map a height. Without one it is 0 pixels high, and you see nothing.
+- Put the markers into `<MarkerClusterGroup>`, inside of `<MapContainer>`.
+
+<Canvas of={BasicStories.Basic} sourceState="shown" />
+
+## 3. Fix the marker images
+
+Do the markers show a broken image? Leaflet looks for its images next to `leaflet.css`, and bundlers (Vite, webpack, Next.js) move them. Call this function once, before the first map:
+
+<Source code={fixMarkerImagesCode} language="typescript" />
+
+In Next.js an imported image is an object: use `iconUrl.src`, `iconRetinaUrl.src` and `shadowUrl.src`.
+
+## Next.js and server rendering
+
+Leaflet needs `window`, so a map can't render on the server. Load it only in the browser, from a client component. `./map` is a file with the map from step 2:
+
+```tsx
+'use client';
+
+import dynamic from 'next/dynamic';
+
+const ClusterMap = dynamic(() => import('./map'), { ssr: false });
+
+export default function Page() {
+  return <ClusterMap />;
+}
+```
+
+## Examples
+
+Each one is a whole file that you can copy.
+
+- [Popups](?path=/story/examples--popups): a popup that stays open while the page changes
+- [Tooltips](?path=/story/examples--tooltips): shown on hover, or always
+- [Marker icon](?path=/story/examples--marker-icon): markers with their own image and title
+- [Custom cluster icon](?path=/story/examples--custom-cluster-icon): clusters with your own look
+- [Events](?path=/story/examples--events): clicks on clusters, markers and popups
+- [Dynamic markers](?path=/story/examples--dynamic-markers): filter, add and remove markers through state
+- [Large data set](?path=/story/examples--large-data-set): 10,000 markers with a progress bar
+- [Ref](?path=/story/examples--ref): zoom to a marker, or to all of them
+- [Regions](?path=/story/examples--regions): cluster polygons (needs `npm install @react-leaflet/core`)
+
+For AI tools: [llms.txt](https://yuzhva.github.io/react-leaflet-markercluster/llms.txt), and [manifests/components.json](https://yuzhva.github.io/react-leaflet-markercluster/manifests/components.json) with the props and the examples.

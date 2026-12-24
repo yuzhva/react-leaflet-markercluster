@@ -1,0 +1,31 @@
+name: Install and Cache Dependencies
+description: Setup Node.js, pnpm, and cache
+
+inputs:
+  node-registry-url:
+    description: 'Registry URL for Node.js setup'
+    required: false
+    default: ''
+  cache:
+    description: 'Restore and save the pnpm store'
+    required: false
+    default: 'true'
+
+runs:
+  using: 'composite'
+  steps:
+    # The version is package.json's packageManager; the store is cached by the lockfile's hash
+    - name: Set up pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        cache: ${{ inputs.cache }}
+
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 26.15.1
+        registry-url: ${{ inputs.node-registry-url }}
+
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+      shell: bash

@@ -1,243 +1,200 @@
-# React leaflet markercluster
+# react-leaflet-markercluster
 
-[![npm](https://img.shields.io/npm/v/react-leaflet-markercluster.svg)](https://www.npmjs.com/package/react-leaflet-markercluster)
-[![Code Climate](https://codeclimate.com/github/YUzhva/react-leaflet-markercluster/badges/gpa.svg)](https://codeclimate.com/github/YUzhva/react-leaflet-markercluster)
-[![npm](https://img.shields.io/npm/dm/react-leaflet-markercluster.svg)](https://www.npmjs.com/package/react-leaflet-markercluster)
-[![license](https://img.shields.io/github/license/mashape/apistatus.svg?style=plastic)](#license)
+[![npm version](https://img.shields.io/npm/v/react-leaflet-markercluster.svg)](https://www.npmjs.com/package/react-leaflet-markercluster)
+[![npm downloads](https://img.shields.io/npm/dm/react-leaflet-markercluster.svg)](https://www.npmjs.com/package/react-leaflet-markercluster)
+[![license](https://img.shields.io/npm/l/react-leaflet-markercluster.svg)](./LICENSE)
 
-React wrapper of [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster)
-for [react-leaflet](https://github.com/PaulLeCam/react-leaflet)
+Groups close markers on a [react-leaflet](https://react-leaflet.js.org/) map into clusters, with [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster/tree/v1.5.3).
 
-![React leaflet markercluster](./preview.png)
+![A map with clusters of markers](./preview.png)
 
-**Examples with the Documentation:** https://yuzhva.github.io/react-leaflet-markercluster/ <br />
-**[CodeSandbox Getting Started](https://codesandbox.io/s/react-leaflet-markercluster-getting-started-9binx)**
+**[Documentation and live examples](https://yuzhva.github.io/react-leaflet-markercluster/)** ([llms.txt](https://yuzhva.github.io/react-leaflet-markercluster/llms.txt) for AI assistants)
 
-# Description
+## Requirements
 
-If you are faced with an issue with markers or polygons overlapping during map zooming, or they are
-overlapping because they are close to each other - you probably need to group them. <br />
-That is what you can do with **react-leaflet-markercluster**.
+| react-leaflet-markercluster | react-leaflet | React |
+| --------------------------- | ------------- | ----- |
+| **5.0.1**                   | 5             | 19    |
+| 4.2.1                       | 4             | 18    |
+| 3.0.0-rc1                   | 3             | 17    |
+| 2.0.0                       | 2             | 16.8+ |
 
-Just grab your markers or [ClusterableRegions](https://github.com/yuzhva/react-leaflet-markercluster/blob/645bcad7b98e0ecf598c99543373aeeb9c8b301f/.storybook/examples/region.jsx#L13-L45) inside `<MarkerClusterGroup />` component, right after `<TileLayer />`:
+All of them need Leaflet 1. Leaflet 2 is not supported.
 
-```javascript
-import MarkerClusterGroup from "react-leaflet-markercluster";
-
-<MarkerClusterGroup>
-  <Marker position={[49.8397, 24.0297]} />
-  <Marker position={[52.2297, 21.0122]} />
-  <Marker position={[51.5074, -0.0901]} />
-</MarkerClusterGroup>;
-```
-
-> **Note: Before getting started, please see these useful guides:**
->
-> - [Leaflet Quick Start Guide](http://leafletjs.com/examples/quick-start/).
-> - [react-leaflet Installation](https://react-leaflet.js.org/docs/en/installation.html).
-
-# Table of Contents
-
-- [Getting started](#getting-started)
-- [API](#api)
-- [How to run DEV env](#how-to-run-dev-env)
-- [Contributors ✨](#contributors-)
-- [Contributing](#contributing)
-- [License](#license)
-
-# Getting started
-
-**1.** Install package:
+## Install
 
 ```bash
-yarn add react-leaflet-markercluster@next # yarn
-npm install react-leaflet-markercluster # npm
+npm install react-leaflet-markercluster leaflet@1 react-leaflet@5
+npm install --save-dev @types/leaflet # for TypeScript
 ```
 
-The `react-leaflet-markercluster` requires `leaflet.markercluster` as [`peerDependency`](https://docs.npmjs.com/files/package.json#peerdependencies)
+`leaflet.markercluster` comes with this package, don't install it yourself. Its version 2 is not supported.
 
-(Leaflet and react-leaflet also should be installed)
+## Quick start
 
-```bash
-yarn add leaflet.markercluster leaflet react-leaflet # yarn
-npm install leaflet.markercluster leaflet react-leaflet # npm
+```tsx
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
+import MarkerClusterGroup from 'react-leaflet-markercluster';
+import 'react-leaflet-markercluster/styles';
+
+// Vite, webpack and Next.js break the path to Leaflet's default marker images
+L.Icon.Default.imagePath = 'https://unpkg.com/leaflet@1.9.4/dist/images/';
+
+// Without a height, the map is not visible
+const mapStyle = { height: '90vh' };
+
+export default function App() {
+  return (
+    <MapContainer center={[51, 19]} zoom={4} maxZoom={18} style={mapStyle}>
+      <TileLayer
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      />
+      <MarkerClusterGroup>
+        <Marker position={[49.8397, 24.0297]}>
+          <Popup>Lviv</Popup>
+        </Marker>
+        <Marker position={[52.2297, 21.0122]} />
+        <Marker position={[51.5074, -0.0901]} />
+      </MarkerClusterGroup>
+    </MapContainer>
+  );
+}
 ```
 
-**2.** Import **markercluster** and **leaflet** styles:
+The path of the older versions, `react-leaflet-markercluster/dist/styles.min.css`, works too. The same file is [on a CDN](https://unpkg.com/react-leaflet-markercluster/dist/styles.min.css).
 
-```javascript
-//sass
-@import '~leaflet/dist/leaflet.css'; 
-@import '~react-leaflet-markercluster/styles'; 
+## Options
 
-//cjs
-require('~leaflet/dist/leaflet.css');
-require('react-leaflet-markercluster/styles'); 
+Every [option of Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster/tree/v1.5.3#all-options) is a prop:
 
-//esm
-import 'leaflet/dist/leaflet.css'
-import 'react-leaflet-markercluster/styles'
+```tsx
+const createClusterIcon = (cluster: L.MarkerCluster) =>
+  L.divIcon({
+    html: `<b>${cluster.getChildCount()}</b>`,
+    className: 'my-cluster', // style it in your CSS
+    iconSize: [40, 40],
+  });
+
+<MarkerClusterGroup
+  iconCreateFunction={createClusterIcon}
+  maxClusterRadius={40}
+  showCoverageOnHover={false}
+/>;
 ```
 
-Or include CSS styles directly to the head of HTML file:
+The group clusters `<Marker>` and `<CircleMarker>`. Other layers, like `<Polygon>`, are shown without clustering. To cluster them too, see the [Regions example](https://yuzhva.github.io/react-leaflet-markercluster/?path=/story/examples--regions).
 
-```html
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+## Events
 
-<link
-  rel="stylesheet"
-  href="https://unpkg.com/react-leaflet-markercluster/styles"
+| Prop                                      | Called when                                      |
+| ----------------------------------------- | ------------------------------------------------ |
+| `onClusterClick`, or `onClick`            | A cluster was clicked                            |
+| `onClusterMouseOver`, `onClusterMouseOut` | The mouse entered or left a cluster              |
+| `onSpiderfied`, `onUnspiderfied`          | A cluster was spread out into markers, or closed |
+| `onAnimationEnd`                          | Clusters finished splitting or merging           |
+
+`eventHandlers` takes the same events by their Leaflet names, like `clusterclick`. There, `click` is a click on a marker:
+
+```tsx
+<MarkerClusterGroup
+  onClusterClick={(event) => console.log(event.layer.getAllChildMarkers())}
+  eventHandlers={{ click: (event) => console.log(event.latlng) }}
 />
 ```
 
-**3.** Write some simple `react-leaflet` Map:
+## Changing props later
 
-```javascript
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
+You can add, move and remove markers, and change event handlers and `iconCreateFunction`, at any time.
 
-<MapContainer
-  className="markercluster-map"
-  center={[51.0, 19.0]}
-  zoom={4}
-  maxZoom={18}
->
-  <TileLayer
-    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-    attribution='&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
-  />
+Other options are read once, when the group is created. To change one later, change the `key` too:
 
-  <Marker position={[49.8397, 24.0297]} />
-  <Marker position={[52.2297, 21.0122]} />
-  <Marker position={[51.5074, -0.0901]} />
-</MapContainer>;
+```tsx
+<MarkerClusterGroup key={radius} maxClusterRadius={radius} />
 ```
 
-**NOTE:** Remember to add map styles `.markercluster-map { height: 90vh; }`.
+## Using the group
 
-**4.** Just put your markers or [ClusterableRegions](https://github.com/yuzhva/react-leaflet-markercluster/blob/645bcad7b98e0ecf598c99543373aeeb9c8b301f/.storybook/examples/region.jsx#L13-L45) inside `<MarkerClusterGroup />` component, right after `<TileLayer />`:
+`ref` gives the Leaflet group with all its [methods](https://github.com/Leaflet/Leaflet.markercluster/tree/v1.5.3#methods):
 
-```javascript
-import MarkerClusterGroup from "react-leaflet-markercluster";
+```tsx
+const groupRef = useRef<L.MarkerClusterGroup>(null);
+const markerRef = useRef<L.Marker>(null);
 
-<MarkerClusterGroup>
-  <Marker position={[49.8397, 24.0297]} />
-  <Marker position={[52.2297, 21.0122]} />
-  <Marker position={[51.5074, -0.0901]} />
+const showMarker = () => {
+  const marker = markerRef.current;
+
+  // zooms in until the marker is out of its cluster
+  if (marker) {
+    groupRef.current?.zoomToShowLayer(marker, () => marker.openPopup());
+  }
+};
+
+<MarkerClusterGroup ref={groupRef}>
+  <Marker ref={markerRef} position={[49.8397, 24.0297]}>
+    <Popup>Lviv</Popup>
+  </Marker>
 </MarkerClusterGroup>;
 ```
 
-[More examples with the Documentation](https://yuzhva.github.io/react-leaflet-markercluster/) <br />
-[CodeSandbox Getting Started](https://codesandbox.io/s/react-leaflet-markercluster-getting-started-9binx)
+## Next.js and server rendering
 
-# API
+Leaflet needs `window`, so it can't run on the server. Put the map in its own file, like `app/map.tsx`, and load it from a client component:
 
-Just pass whatever option you need from [All Leaflet.markercluster Options](https://github.com/Leaflet/Leaflet.markercluster#all-options) to `MarkerClusterGroup` as `prop`.
+```tsx
+'use client';
 
-For example:
+import dynamic from 'next/dynamic';
 
-```javascript
-<MarkerClusterGroup showCoverageOnHover={false} />
-```
+const CityMap = dynamic(() => import('./map'), { ssr: false });
 
-or:
-
-```javascript
-const createClusterCustomIcon = function (cluster) {
-  return L.divIcon({
-    html: `<span>${cluster.getChildCount()}</span>`,
-    className: 'marker-cluster-custom',
-    iconSize: L.point(40, 40, true),
-  });
+export default function Page() {
+  return <CityMap />;
 }
-
-<MarkerClusterGroup iconCreateFunction={createClusterCustomIcon} />
 ```
 
-P.S: Examples for v1 are available at [CHANGELOG.md](./CHANGELOG.md#v118)
+## Upgrading
 
-### Event listeners
+- **From 5.0.0-rc.0:** your code stays the same, but handlers that were ignored, like `onClusterClick`, now run. See the [changelog](./CHANGELOG.md).
+- **From 4 or 3:** upgrade to React 19 and react-leaflet 5. The props of this package are the same.
+- **From 2:** also, `ref.current` is now the Leaflet group itself, not `ref.current.leafletElement`.
+- **Any version:** if you installed `leaflet.markercluster` only for this package, run `npm uninstall leaflet.markercluster`.
 
-You are able to add any listener, supported by Leaflet, with simple `on` property prefix.
+## Development and contributing
 
-# How to run DEV env
-
-**1.** Clone the repo:
+You need Node 26.15.1+ and pnpm 12. Fork the repo, then:
 
 ```bash
-git clone https://github.com/YUzhva/react-leaflet-markercluster.git
+pnpm install
+pnpm dev # the documentation, on http://localhost:6006
+pnpm test
+pnpm lint
 ```
 
-**2.** Install all dependencies:
+The sources are in `src`, the examples in `.storybook`. Add a test for your change and open a pull request. Keep `src/__tests__/contract.test.tsx` passing: it tests what other developers rely on. Releases are published by the GitHub Actions workflow `publish-selected-package.yml`.
 
-```bash
-yarn install --no-lockfile # yarn
-npm install # npm
-```
+## Sponsor
 
-**3.** Start the server:
+<p align="center">
+  <a href="https://mainset.io/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=react-leaflet-markercluster">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./.github/sponsor-dark.svg">
+      <img src="./.github/sponsor-light.svg" alt="mainset - enterprise software products users love" width="570">
+    </picture>
+  </a>
+</p>
 
-```bash
-yarn dev # yarn
-npm run dev # npm
-```
+## Special thanks
 
-**4.** After starting the server, storybook should automatically open the following address:
-
-```
-http://localhost:8080/
-```
-
-# Contributors ✨
-
-Thanks goes to these wonderful people:
-<a href="https://github.com/yuzhva/react-leaflet-markercluster/graphs/contributors">
-<img src="https://contributors-img.web.app/image?repo=yuzhva/react-leaflet-markercluster" />
-</a>
-Avatars rendered by [contributors-img](https://contributors-img.web.app).
-
-**Special thanks to:**
+[![Contributors](https://contributors-img.web.app/image?repo=yuzhva/react-leaflet-markercluster)](https://github.com/yuzhva/react-leaflet-markercluster/graphs/contributors)
 
 - [@webcarrot](https://github.com/webcarrot) for [react-leaflet v2 support](https://github.com/yuzhva/react-leaflet-markercluster/issues/71#issuecomment-403071677)
 - [@CodeCutterUK](https://github.com/CodeCutterUK) for [react-leaflet v3 support](https://github.com/yuzhva/react-leaflet-markercluster/pull/124)
+- [@charlieforward9](https://github.com/charlieforward9) for [region clustering](https://github.com/yuzhva/react-leaflet-markercluster/pull/211) and [ES module support](https://github.com/yuzhva/react-leaflet-markercluster/pull/214)
+- [@mrkvon](https://github.com/mrkvon) for [react-leaflet v5 support](https://github.com/yuzhva/react-leaflet-markercluster/pull/218)
 
-# Contributing
+## License
 
-All sources are placed in the `./src` folder:
-
-**1.** Fork the repo.
-
-**2.** Edit `react-leaflet-markercluster.js` plugin or `style.scss` style files.
-
-**3.** Commit your changes and open Pull Request.
-
-<!--Release instructions https://github.com/yuzhva/react-leaflet-markercluster/pull/210#issuecomment-2447972111 -->
-
-:beer: **Thank you for contribution** :beer:
-
-# UMD
-
-UMD builds are available on [unpkg](https://unpkg.com/):
-
-```html
-<!-- unpkg, production code (minified) -->
-<script src="https://unpkg.com/react-leaflet-markercluster/dist/index.js"></script>
-<!-- unpkg, development code -->
-<script src="https://unpkg.com/react-leaflet-markercluster/src/react-leaflet-markercluster.js"></script>
-
-<!-- unpkg, production styles (minified) -->
-<link
-  rel="stylesheet"
-  type="text/css"
-  href="https://unpkg.com/react-leaflet-markercluster/styles"
-/>
-<!-- unpkg, development styles -->
-<link
-  rel="stylesheet"
-  type="text/css"
-  href="https://unpkg.com/react-leaflet-markercluster/src/styles.scss"
-/>
-```
-
-# License
-
-MIT License, see [LICENSE](https://github.com/YUzhva/react-leaflet-markercluster/blob/master/LICENSE) file.
+[MIT](./LICENSE)

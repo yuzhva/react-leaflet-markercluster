@@ -1,0 +1,23 @@
+# general
+LICENSE
+.gitignore
+
+# package manager
+pnpm-lock.yaml
+
+# packages
+.prettierignore
+.husky
+
+# generated
+dist
+storybook-static
+coverage
+storybook.lock
+
+# no parser for them
+*.txt
+
+# images
+*.png
+*.svg

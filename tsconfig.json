@@ -1,0 +1,11 @@
+{
+  "extends": ["@mainset/dev-stack-fe/tsconfig--bundler"],
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "react-leaflet-markercluster": ["./src/index.mts"],
+      "react-leaflet-markercluster/styles": ["./src/styles.types.mts"]
+    }
+  },
+  "include": ["src", ".storybook/**/*", "e2e"]
+}

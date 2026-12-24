@@ -1,0 +1,74 @@
+# react-leaflet-markercluster
+
+> A React component that groups close markers on a react-leaflet map into clusters. It wraps the Leaflet plugin Leaflet.markercluster 1.5.
+
+Versions: 5.0.1 needs react-leaflet 5, React 19 and Leaflet 1.9. For react-leaflet 4 and React 18, use 4.2.1. Leaflet 2 and leaflet.markercluster 2 are not supported.
+
+Install (`@types/leaflet` is only for TypeScript):
+
+```bash
+npm install react-leaflet-markercluster leaflet@1 react-leaflet@5 && npm install --save-dev @types/leaflet
+```
+
+Complete example. The component is the default export, and goes inside `<MapContainer>`, after `<TileLayer>`:
+
+```tsx
+import 'leaflet/dist/leaflet.css';
+import 'react-leaflet-markercluster/styles';
+
+import L from 'leaflet';
+import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
+import MarkerClusterGroup from 'react-leaflet-markercluster';
+
+// Vite, webpack and Next.js break the path to Leaflet's default marker images
+L.Icon.Default.imagePath = 'https://unpkg.com/leaflet@1.9.4/dist/images/';
+
+type City = { name: string; position: [number, number] };
+
+const cities: City[] = [
+  { name: 'Lviv', position: [49.8397, 24.0297] },
+  { name: 'Warsaw', position: [52.2297, 21.0122] },
+  { name: 'London', position: [51.5074, -0.0901] },
+];
+
+export default function CityMap() {
+  return (
+    <MapContainer center={[51, 19]} zoom={4} maxZoom={18} style={{ height: '90vh' }}>
+      <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
+      <MarkerClusterGroup onClusterClick={(event) => console.log(event.layer.getAllChildMarkers())}>
+        {cities.map(({ name, position }) => (
+          <Marker key={name} position={position} eventHandlers={{ click: () => console.log(name) }}>
+            <Popup>{name}</Popup>
+          </Marker>
+        ))}
+      </MarkerClusterGroup>
+    </MapContainer>
+  );
+}
+```
+
+Rules:
+
+- Options: every option of Leaflet.markercluster is a prop, e.g. `maxClusterRadius={40}` (default 80), `disableClusteringAtZoom={15}`, `showCoverageOnHover={false}`, `zoomToBoundsOnClick={false}`, `chunkedLoading` for thousands of markers.
+- Own cluster icon: ``iconCreateFunction={(cluster) => L.divIcon({ html: `<b>${cluster.getChildCount()}</b>`, className: 'my-cluster', iconSize: [40, 40] })}``. It replaces the default look, so write CSS for `.my-cluster`.
+- Events of a cluster: `onClusterClick` (same as `onClick`), `onClusterMouseOver`, `onClusterMouseOut`: `event.layer` is the cluster. `onSpiderfied`, `onUnspiderfied`: `event.cluster`, `event.markers`. `onAnimationEnd`. Or `eventHandlers={{ clusterclick: (event) => {} }}`.
+- Changing props: markers, event handlers and `iconCreateFunction` can change at any time. Other options are read once. To change one later, change `key` too: `<MarkerClusterGroup key={radius} maxClusterRadius={radius}>`.
+- `ref` gives the Leaflet group: `const groupRef = useRef<L.MarkerClusterGroup>(null)`, `<MarkerClusterGroup ref={groupRef}>`, then e.g. `groupRef.current?.getBounds()` or `groupRef.current?.zoomToShowLayer(marker, () => marker.openPopup())`.
+- Next.js: Leaflet needs `window`. Put the map in its own file and load it in a file that starts with `'use client'`: `const CityMap = dynamic(() => import('./map'), { ssr: false })`, with `import dynamic from 'next/dynamic'`.
+
+Common mistakes:
+
+- No map on the page: `<MapContainer>` has no height. Tiles in the wrong places: `leaflet/dist/leaflet.css` is not imported.
+- Clusters are numbers without circles: `react-leaflet-markercluster/styles` is not imported.
+- Broken marker images in production: `L.Icon.Default.imagePath` is not set, see the example.
+- Error "Map has no maxZoom specified": set `maxZoom` on `<MapContainer>`.
+- `<Marker onClick>` does nothing: use `<Marker eventHandlers={{ click }}>`.
+- Installing `leaflet.markercluster` or importing its CSS: not needed, it comes with this package.
+
+## Docs
+
+- [Live examples](https://yuzhva.github.io/react-leaflet-markercluster/): the documentation site
+- [README](https://github.com/yuzhva/react-leaflet-markercluster/blob/main/README.md): install, options, events, upgrading
+- [All options of Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster/tree/v1.5.3#all-options): each one is a prop
+- [Changelog](https://github.com/yuzhva/react-leaflet-markercluster/blob/main/CHANGELOG.md): what changed in each version
+- [react-leaflet](https://react-leaflet.js.org/docs/start-introduction/): the map, markers and popups
