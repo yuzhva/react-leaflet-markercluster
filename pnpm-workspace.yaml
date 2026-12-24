@@ -1,0 +1,8 @@
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@mainset/builder-rslib'
+  - '@mainset/cli'
+  - '@mainset/dev-stack-fe'
+  - '@mainset/toolkit-js'

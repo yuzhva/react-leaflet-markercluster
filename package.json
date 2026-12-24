@@ -1,19 +1,14 @@
 {
   "name": "react-leaflet-markercluster",
-  "version": "5.0.0-rc.0",
+  "version": "5.0.1-rc.0",
   "description": "React wrapper of Leaflet.markercluster for react-leaflet",
-  "repository": "git@github.com:YUzhva/react-leaflet-markercluster.git",
-  "type": "module",
-  "main": "./dist/cjs/index.js",
-  "module": "./dist/esm/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./styles": "./dist/styles.min.css"
+  "homepage": "https://yuzhva.github.io/react-leaflet-markercluster/",
+  "bugs": {
+    "url": "https://github.com/yuzhva/react-leaflet-markercluster/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuzhva/react-leaflet-markercluster.git"
   },
   "keywords": [
     "react",
@@ -43,70 +38,76 @@
   ],
   "license": "MIT",
   "private": false,
-  "scripts": {
-    "dev": "storybook dev -p 6006",
-    "lint": "eslint",
-    "build:cjs": "cross-env BABEL_ENV=cjs babel ./src -o ./dist/cjs/index.js",
-    "build:esm": "cross-env BABEL_ENV=esm babel ./src -o ./dist/esm/index.js",
-    "build:code": "npm run build:cjs && npm run build:esm && cp ./index.d.ts ./dist/index.d.ts",
-    "build:styles": "sass ./src/styles.scss ./dist/styles.min.css --style=compressed --no-source-map --load-path=node_modules",
-    "build:source": "npm run build:code && npm run build:styles",
-    "build:gh-pages": "storybook build",
-    "deploy:gh-pages": "gh-pages -d storybook-static",
-    "prepare": "husky"
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "files": [
+    "dist",
+    "!dist/styles.js",
+    "src",
+    "!src/**/__tests__",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "types": "./dist/types/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.mts",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./styles": "./dist/styles.min.css",
+    "./dist/styles.min.css": "./dist/styles.min.css",
+    "./package.json": "./package.json"
   },
-  "devDependencies": {
-    "@babel/cli": "^7.25.9",
-    "@babel/core": "^7.26.0",
-    "@babel/preset-env": "^7.26.0",
-    "@babel/preset-react": "^7.25.9",
-    "@chromatic-com/storybook": "^3.2.0",
-    "@commitlint/cli": "^19.5.0",
-    "@commitlint/config-conventional": "^19.5.0",
-    "@eslint/js": "^9.13.0",
-    "@storybook/addon-essentials": "^8.4.0",
-    "@storybook/addon-interactions": "^8.4.0",
-    "@storybook/addon-links": "^8.4.0",
-    "@storybook/addon-onboarding": "^8.4.0",
-    "@storybook/addon-webpack5-compiler-swc": "^1.0.5",
-    "@storybook/blocks": "^8.4.0",
-    "@storybook/preset-scss": "^1.0.3",
-    "@storybook/react": "^8.4.0",
-    "@storybook/react-webpack5": "^8.4.0",
-    "@storybook/test": "^8.4.0",
-    "cross-env": "^7.0.3",
-    "css-loader": "^7.1.2",
-    "eslint": "^9.13.0",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-react": "^7.37.2",
-    "eslint-plugin-storybook": "^0.10.1",
-    "gh-pages": "^6.2.0",
-    "globals": "^15.11.0",
-    "husky": "^9.1.6",
-    "lint-staged": "^15.2.10",
-    "prettier": "^3.3.3",
-    "prop-types": "^15.8.1",
-    "sass": "^1.80.5",
-    "sass-loader": "^16.0.2",
-    "storybook": "^8.4.0",
-    "style-loader": "^4.0.0",
-    "terser": "^5.36.0"
+  "scripts": {
+    "prepare": "husky",
+    "dev": "storybook dev -p 6006",
+    "build": "ms-cli node-sourcer --exec build --target web",
+    "build:docs": "storybook build",
+    "lint": "ms-cli lint",
+    "test": "ms-cli test",
+    "test:e2e": "ms-cli test --exec e2e",
+    "purge": "ms-cli purge"
   },
   "dependencies": {
     "@react-leaflet/core": "^3.0.0",
+    "@types/leaflet.markercluster": "^1.5.6",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
     "react-leaflet": "^5.0.0"
   },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@mainset/builder-rslib": "^0.4.2",
+    "@mainset/cli": "^0.9.0",
+    "@mainset/dev-stack-fe": "^0.3.1",
+    "@mainset/toolkit-js": "^0.2.2",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/react-vite": "^11.1.0",
+    "@types/leaflet": "^1.9.23",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.17.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "^11.1.0",
+    "stylelint": "^18.2.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.1"
+  },
   "peerDependencies": {
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
-    "react-leaflet": "^5.0.0",
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "react-leaflet": "^5.0.0"
   },
-  "lint-staged": {
-    "**/*": [
-      "prettier --write"
-    ]
-  }
+  "packageManager": "pnpm@12.30.1"
 }

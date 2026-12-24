@@ -1,0 +1,4 @@
+{
+  "extends": ["@mainset/dev-stack-fe/tsconfig--type-only"],
+  "include": ["src"]
+}

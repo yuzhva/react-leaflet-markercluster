@@ -1,11 +1,22 @@
+# os specific
 .DS_Store
 
-/npm-debug.log
-/node_modules
+# node specific
+node_modules
 
-/yarn-error.log
+# architecture base structure
+dist
 
-/coverage
-
-/storybook-static
+# docs
+storybook-static
 *storybook.log
+
+# test reports
+coverage
+playwright-report
+test-results
+
+# secrets
+.npmrc
+.env*
+!.env.example
