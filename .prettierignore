@@ -14,6 +14,9 @@ dist
 storybook-static
 coverage
 
+# no parser for them
+*.txt
+
 # images
 *.png
 *.svg
