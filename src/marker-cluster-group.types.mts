@@ -20,6 +20,18 @@ type MarkerClusterMouseEvent = LeafletMouseEvent & { layer: MarkerCluster };
 
 type MarkerClusterEventHandler = (event: MarkerClusterMouseEvent) => void;
 
+/** Handlers by Leaflet's event names. A cluster's events start with "cluster". */
+interface MarkerClusterEventHandlerMap extends LeafletEventHandlerFnMap {
+  clusterclick?: MarkerClusterEventHandler | undefined;
+  clusterdblclick?: MarkerClusterEventHandler | undefined;
+  clustermousedown?: MarkerClusterEventHandler | undefined;
+  clustermouseover?: MarkerClusterEventHandler | undefined;
+  clustermouseout?: MarkerClusterEventHandler | undefined;
+  clustercontextmenu?: MarkerClusterEventHandler | undefined;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [eventType: string]: ((...args: any[]) => any) | undefined;
+}
+
 interface MarkerClusterGroupProps {
   /**
    * The markers to cluster: `<Marker>`, or any layer that has a `getLatLng` method. Other layers,
@@ -46,7 +58,8 @@ interface MarkerClusterGroupProps {
    * Handlers by Leaflet's own event names, as in every react-leaflet component:
    * `{ clusterclick: (event) => {} }`.
    */
-  eventHandlers?: LeafletEventHandlerFnMap | undefined;
+  eventHandlers?:
+    MarkerClusterEventHandlerMap | LeafletEventHandlerFnMap | undefined;
 
   // ========== Look ==========
   /**
@@ -153,18 +166,19 @@ interface MarkerClusterGroupProps {
     | null
     | undefined;
 
-  /**
-   * Any other option of the group or handler of its events, e.g. those of a
-   * Leaflet.markercluster plugin.
-   */
-  // NOTE: `any`, not `unknown`: up to 5.0.0-rc.0 every prop was one, and code written for it
-  // (`onDblClick={(event) => {}}`) has to compile
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // NOTE: `any`, not `unknown`: up to 5.0.0-rc.0 the whole component was one, and code written
+  // for it has to compile
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  /** A handler of any other event of a cluster: `onDblClick` is called on `clusterdblclick`. */
+  [eventHandler: `on${string}`]: ((...args: any[]) => any) | null | undefined;
+  /** Any other option of the group, e.g. one of a Leaflet.markercluster plugin. */
   [option: string]: any;
+  /* eslint-enable @typescript-eslint/no-explicit-any */
 }
 
 export type {
   MarkerClusterEventHandler,
+  MarkerClusterEventHandlerMap,
   MarkerClusterGroupProps,
   MarkerClusterMouseEvent,
 };

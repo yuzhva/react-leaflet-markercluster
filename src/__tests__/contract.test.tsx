@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from '@mainset/cli/test';
 import L from 'leaflet';
 import { createRef } from 'react';
 import { LayerGroup, Marker, Pane, Polygon, Popup } from 'react-leaflet';
+import type { MarkerClusterEventHandlerMap } from 'react-leaflet-markercluster';
 import MarkerClusterGroup from 'react-leaflet-markercluster';
 
 import { renderMap, settle, unmountMaps } from './helpers/render-map';
@@ -139,7 +140,7 @@ describe('MarkerClusterGroup: contract', () => {
     const ref = createGroupRef();
     const first = vi.fn();
     const second = vi.fn();
-    const withHandlers = (eventHandlers?: object) => (
+    const withHandlers = (eventHandlers?: MarkerClusterEventHandlerMap) => (
       <MarkerClusterGroup
         ref={ref}
         zoomToBoundsOnClick={false}

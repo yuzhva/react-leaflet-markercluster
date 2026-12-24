@@ -19,5 +19,7 @@ export default mergeConfig(
       ],
     },
     server: { fs: { strict: false } },
+    // the browser tests of e2e/ run with Playwright
+    test: { dir: 'src' },
   }),
 );

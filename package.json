@@ -59,7 +59,10 @@
       "import": "./dist/esm/index.mjs",
       "require": "./dist/cjs/index.cjs"
     },
-    "./styles": "./dist/styles.min.css",
+    "./styles": {
+      "types": "./dist/types/styles.types.d.mts",
+      "default": "./dist/styles.min.css"
+    },
     "./dist/styles.min.css": "./dist/styles.min.css",
     "./package.json": "./package.json"
   },

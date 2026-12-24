@@ -5,14 +5,22 @@ import {
   extendContext,
 } from '@react-leaflet/core';
 import type { MarkerClusterGroup as LeafletMarkerClusterGroup } from 'leaflet';
-import type { ForwardRefExoticComponent, RefAttributes } from 'react';
+import type {
+  ForwardRefExoticComponent,
+  PropsWithChildren,
+  RefAttributes,
+} from 'react';
 
 import type { PropHandlers } from './marker-cluster-group.mjs';
 import { ReactMarkerClusterGroup } from './marker-cluster-group.mjs';
 import type { MarkerClusterGroupProps } from './marker-cluster-group.types.mjs';
 
+type UpdatableProps = PropsWithChildren<
+  Pick<MarkerClusterGroupProps, 'iconCreateFunction'>
+>;
+
 /** `onClick` and the like are event handlers, everything else is an option of the group */
-function splitProps(props: MarkerClusterGroupProps) {
+function splitProps(props: object) {
   const options: Record<string, unknown> = {};
   const propHandlers: PropHandlers = {};
 
@@ -30,7 +38,7 @@ function splitProps(props: MarkerClusterGroupProps) {
 }
 
 function createMarkerClusterGroup(
-  props: MarkerClusterGroupProps,
+  props: object,
   context: LeafletContextInterface,
 ) {
   const { options, propHandlers } = splitProps(props);
@@ -46,8 +54,8 @@ function createMarkerClusterGroup(
 
 function updateMarkerClusterGroup(
   group: ReactMarkerClusterGroup,
-  props: MarkerClusterGroupProps,
-  prevProps: MarkerClusterGroupProps,
+  props: UpdatableProps,
+  prevProps: UpdatableProps,
 ) {
   group.setPropHandlers(splitProps(props).propHandlers);
 
