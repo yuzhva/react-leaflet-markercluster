@@ -10,8 +10,8 @@ import {
   vi,
 } from '@mainset/cli/test';
 import L from 'leaflet';
-import { createRef } from 'react';
-import { Marker, Popup } from 'react-leaflet';
+import { cloneElement, createRef } from 'react';
+import { Marker, Polygon, Popup } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-markercluster';
 
 import { renderMap, settle, unmountMaps } from './helpers/render-map';
@@ -247,6 +247,76 @@ describe.each([
     });
   });
 
+  it('singleMarkerMode: keeps the icon when the page re-renders', async () => {
+    const group = () => (
+      <MarkerClusterGroup singleMarkerMode>
+        <Marker
+          position={copy(LVIV)}
+          icon={L.divIcon({ className: 'my-marker' })}
+        />
+      </MarkerClusterGroup>
+    );
+    const map = await renderMap(group(), renderOptions);
+
+    await map.update(group());
+    await settle();
+
+    expect(map.getClusterIcons()[0]?.textContent).toBe('1');
+    expect(map.queryAll('.my-marker')).toHaveLength(0);
+  });
+
+  it('keeps the element of a cluster whose icon is the same HTML', async () => {
+    const group = () => (
+      <MarkerClusterGroup
+        iconCreateFunction={(cluster) => {
+          const html = document.createElement('b');
+
+          html.textContent = String(cluster.getChildCount());
+
+          return L.divIcon({ className: 'my-cluster', html });
+        }}
+      >
+        <Marker position={LVIV} />
+        <Marker position={LVIV_SUBURB} />
+      </MarkerClusterGroup>
+    );
+    const map = await renderMap(group(), renderOptions);
+    const [clusterBefore] = map.queryAll('.my-cluster');
+
+    await map.update(group());
+    await settle();
+
+    expect(clusterBefore?.textContent).toBe('2');
+    expect(map.queryAll('.my-cluster')).toEqual([clusterBefore]);
+  });
+
+  it('spiderfyOnEveryZoom: keeps all markers when a click re-renders the page', async () => {
+    const ref = createGroupRef();
+    const withLabel = (label: string) => (
+      <MarkerClusterGroup
+        ref={ref}
+        spiderfyOnEveryZoom
+        zoomToBoundsOnClick={false}
+      >
+        {[LVIV, LVIV_SUBURB, LONDON].map((position) => (
+          <Marker key={position.join()} position={copy(position)} alt={label} />
+        ))}
+      </MarkerClusterGroup>
+    );
+    const map = await renderMap(withLabel('before'), renderOptions);
+
+    map.getClusterIcons()[0]?.click();
+    await map.update(withLabel('after'));
+    await settle(300);
+    expect(map.getMarkerIcons()).toHaveLength(3);
+
+    map.getMap().fire('click');
+    await settle(300);
+    expect(map.getMarkerIcons()).toHaveLength(1);
+    expect(map.getClusterIcons()[0]?.textContent).toBe('2');
+    expect(ref.current?.getLayers()).toHaveLength(3);
+  });
+
   it('moves a marker into a cluster', async () => {
     const ref = createGroupRef();
     const withPosition = (position: L.LatLngTuple) => (
@@ -407,6 +477,45 @@ describe.each([
       await settle(400);
 
       expect(ref.current?.getLayers()).toHaveLength(10);
+    });
+
+    it('leaves out a polygon removed before its chunk', async () => {
+      const { map, ref, chunkProgress, withMarkers } =
+        await renderChunkedGroup();
+      const withPolygon = (hasPolygon: boolean) => (
+        <>
+          {withMarkers(600).props.children}
+          {hasPolygon && <Polygon positions={[LVIV, LONDON, WARSAW]} />}
+        </>
+      );
+      const group = withMarkers(0);
+
+      await map.update(cloneElement(group, {}, withPolygon(true)));
+      await vi.waitFor(() => expect(chunkProgress).toHaveBeenCalled());
+      await map.update(cloneElement(group, {}, withPolygon(false)));
+      await settle(300);
+
+      expect(ref.current?.getLayers()).toHaveLength(600);
+      expect(map.queryAll('path.leaflet-interactive')).toHaveLength(0);
+    });
+
+    it('stops when the group is cleared between two chunks', async () => {
+      const { map, ref, chunkProgress, withMarkers } =
+        await renderChunkedGroup();
+
+      await map.update(withMarkers(600));
+      await vi.waitFor(() => expect(chunkProgress).toHaveBeenCalled());
+      ref.current?.clearLayers();
+      await settle(300);
+
+      expect(ref.current?.getLayers()).toHaveLength(0);
+      expect(map.queryAll('.leaflet-marker-icon')).toHaveLength(0);
+
+      const marker = L.marker(LVIV);
+
+      ref.current?.addLayer(marker);
+      await settle();
+      expect(ref.current?.getLayers()).toEqual([marker]);
     });
 
     it('stops when the group leaves the map between two chunks', async () => {

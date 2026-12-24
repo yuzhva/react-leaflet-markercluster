@@ -19,6 +19,8 @@ const accepted = (
     showCoverageOnHover={undefined}
     maxClusterRadius={(zoom) => zoom * 2}
     chunkProgress={null}
+    disableClusteringAtZoom={null}
+    iconCreateFunction={null}
     onClick={(event) => event.layer.getAllChildMarkers()}
     onSpiderfied={(event) => event.markers.length}
     // events without a prop of their own

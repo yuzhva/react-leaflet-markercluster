@@ -3,7 +3,7 @@
 // is a breaking change.
 import { afterEach, describe, expect, it, vi } from '@mainset/cli/test';
 import L from 'leaflet';
-import { createRef } from 'react';
+import { createRef, useEffect } from 'react';
 import { LayerGroup, Marker, Pane, Polygon, Popup } from 'react-leaflet';
 import type { MarkerClusterEventHandlerMap } from 'react-leaflet-markercluster';
 import MarkerClusterGroup from 'react-leaflet-markercluster';
@@ -296,5 +296,118 @@ describe('MarkerClusterGroup: contract', () => {
     expect(ref.current?.getLayers()).toHaveLength(3);
     expect(map.getClusterIcons()).toHaveLength(1);
     expect(map.getMarkerIcons()).toHaveLength(1);
+  });
+});
+
+describe('MarkerClusterGroup: contract, found by a review of the rewrite', () => {
+  it('keeps a marker in the group when it moves with its popup open', async () => {
+    const ref = createGroupRef();
+    const withPosition = (position: L.LatLngTuple) => (
+      <MarkerClusterGroup ref={ref}>
+        <Marker position={position} title="moves">
+          <Popup>Hello</Popup>
+        </Marker>
+        <Marker position={LONDON} />
+      </MarkerClusterGroup>
+    );
+    const map = await renderMap(withPosition(LVIV));
+
+    map.queryAll('[title="moves"]')[0]?.click();
+    await settle();
+    await map.update(withPosition([49, 20]));
+    await settle();
+    expect(ref.current?.getLayers()).toHaveLength(2);
+
+    map.getMap().setZoom(1, { animate: false });
+    await settle(300);
+    expect(map.getClusterIcons().map((icon) => icon.textContent)).toEqual([
+      '2',
+    ]);
+    expect(map.getMarkerIcons()).toHaveLength(0);
+  });
+
+  it('adds the markers after the effects of the components around it', async () => {
+    const labelRef: { current: { text: string } | null } = { current: null };
+    const handleLayerAdd = vi.fn();
+    const App = () => {
+      useEffect(() => {
+        labelRef.current = { text: 'ready' };
+      }, []);
+
+      return (
+        <MarkerClusterGroup
+          eventHandlers={{ layeradd: handleLayerAdd }}
+          iconCreateFunction={() =>
+            L.divIcon({ className: 'my-cluster', html: labelRef.current!.text })
+          }
+        >
+          <Marker position={LVIV} />
+          <Marker position={LVIV_SUBURB} />
+        </MarkerClusterGroup>
+      );
+    };
+
+    const map = await renderMap(<App />);
+
+    expect(map.queryAll('.my-cluster')[0]?.textContent).toBe('ready');
+    expect(handleLayerAdd).toHaveBeenCalledTimes(2);
+  });
+
+  it("redraws a cluster when its marker's icon changes", async () => {
+    const createIcon = (cluster: L.MarkerCluster) =>
+      L.divIcon({
+        className: 'my-cluster',
+        html: cluster
+          .getAllChildMarkers()
+          .map((marker) => marker.options.icon?.options.className)
+          .sort()
+          .join(),
+      });
+    const withStatus = (status: string) => (
+      <MarkerClusterGroup iconCreateFunction={createIcon}>
+        <Marker
+          position={[49.8397, 24.0297]}
+          icon={L.divIcon({ className: status })}
+        />
+        <Marker
+          position={[49.84, 24.03]}
+          icon={L.divIcon({ className: 'free' })}
+        />
+      </MarkerClusterGroup>
+    );
+    const map = await renderMap(withStatus('free'));
+
+    await map.update(withStatus('busy'));
+    await settle();
+
+    expect(map.queryAll('.my-cluster')[0]?.textContent).toBe('busy,free');
+  });
+
+  it('takes layers while it is off the map', async () => {
+    const ref = createGroupRef();
+    const map = await renderMap(<MarkerClusterGroup ref={ref} />);
+    const group = ref.current!;
+    const [first, second] = [L.marker(LVIV), L.marker(LVIV_SUBURB)];
+
+    group.addLayer(first);
+    await settle();
+    group.remove();
+    // both twice: one is in the group already, the other isn't
+    group.addLayer(first);
+    group.addLayer(second);
+    group.addLayer(second);
+    await settle();
+    group.removeLayers([second]);
+    group.removeLayer(first);
+    await settle();
+    group.addTo(map.getMap());
+    await settle();
+
+    expect(group.getLayers()).toHaveLength(0);
+    expect(map.queryAll('.leaflet-marker-icon')).toHaveLength(0);
+
+    group.addLayers([first, second]);
+    await settle();
+    expect(map.getClusterIcons()).toHaveLength(1);
   });
 });

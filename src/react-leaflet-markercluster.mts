@@ -55,13 +55,9 @@ function createMarkerClusterGroup(
 function updateMarkerClusterGroup(
   group: ReactMarkerClusterGroup,
   props: UpdatableProps,
-  prevProps: UpdatableProps,
 ) {
   group.setPropHandlers(splitProps(props).propHandlers);
-
-  if (props.iconCreateFunction !== prevProps.iconCreateFunction) {
-    group.setIconCreateFunction(props.iconCreateFunction);
-  }
+  group.setIconCreateFunction(props.iconCreateFunction);
 }
 
 /**

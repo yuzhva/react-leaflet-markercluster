@@ -11,7 +11,7 @@ type PropHandlers = Record<string, L.LeafletEventHandlerFn>;
 
 type MarkerMoveEvent = {
   /** `_preSpiderfyLatlng`: its position, while a spread out cluster shows it at another one */
-  target: L.Marker & { _preSpiderfyLatlng?: L.LatLng };
+  target: L.Marker & { _preSpiderfyLatlng?: L.LatLng; __dragStart?: L.LatLng };
   oldLatLng: L.LatLng;
   latlng: L.LatLng;
 };
@@ -27,6 +27,8 @@ type ClusterInternals = {
 type GroupInternals = {
   _map: L.Map | null;
   _needsClustering: L.Layer[];
+  /** Not a point, so not clustered: polygons and the like */
+  _nonPointGroup: L.FeatureGroup;
   _ignoreMove?: boolean;
   _topClusterLevel?: L.MarkerCluster & ClusterInternals;
   _defaultIconCreateFunction: IconCreateFunction;
@@ -61,42 +63,49 @@ const getEventType = (propName: string) => {
 class ReactMarkerClusterGroup extends BaseMarkerClusterGroup {
   /** Added in this turn, on their way to the map */
   private readonly _pendingLayers = new Set<L.Layer>();
-  /** Removed, but perhaps still waiting for their chunk (`chunkedLoading`) */
-  private readonly _removedLayers = new WeakSet<L.Layer>();
+  /**
+   * All that were added and not removed since. With `chunkedLoading`, a layer can be removed
+   * before its chunk
+   */
+  private _ownLayers = new WeakSet<L.Layer>();
   private readonly _listenedPropNames = new Set<string>();
   private _propHandlers: PropHandlers = {};
+  private _isUpdateScheduled = false;
+  private _areIconsOutdated = false;
+
+  constructor(options?: L.MarkerClusterGroupOptions) {
+    super(options);
+
+    const nonPointGroup = this._nonPointGroup;
+    const addNonPointLayer = nonPointGroup.addLayer.bind(nonPointGroup);
+
+    nonPointGroup.addLayer = (layer) =>
+      this._ownLayers.has(layer) ? addNonPointLayer(layer) : nonPointGroup;
+  }
 
   // ========== Adding and removing ==========
 
   /**
    * React runs the effects of all new markers in a row, and each adds its own one. Adding them
-   * together, right after the last, takes a fraction of the time.
+   * together, right after the last, takes a fraction of the time. It is also after the effects of
+   * the components around, and an error in it doesn't make React remove the whole page.
    */
   override addLayer(layer: L.Layer) {
-    // NOTE: a group that isn't on the map collects its layers itself
-    if (!this._map) {
-      this._restoreRemoved([layer]);
-
-      return super.addLayer(layer);
-    }
-
-    if (this._pendingLayers.size === 0) {
-      queueMicrotask(() => {
-        this._addPendingLayers();
-      });
-    }
-
     this._pendingLayers.add(layer);
+    this._scheduleUpdate();
 
     return this;
   }
 
   override addLayers(layers: L.Layer[], skipLayerAddEvent?: boolean) {
-    if (Array.isArray(layers)) {
-      this._restoreRemoved(layers);
+    // NOTE: Leaflet.markercluster takes a single layer here too
+    const ownLayers = this._flattenLayers([layers].flat());
+
+    for (const layer of ownLayers) {
+      this._ownLayers.add(layer);
     }
 
-    return super.addLayers(layers, skipLayerAddEvent);
+    return super.addLayers(ownLayers, skipLayerAddEvent);
   }
 
   override removeLayer(layer: L.Layer) {
@@ -113,6 +122,7 @@ class ReactMarkerClusterGroup extends BaseMarkerClusterGroup {
 
   override clearLayers() {
     this._pendingLayers.clear();
+    this._ownLayers = new WeakSet();
 
     return super.clearLayers();
   }
@@ -163,25 +173,15 @@ class ReactMarkerClusterGroup extends BaseMarkerClusterGroup {
     }
   }
 
-  /** Redraws only the icons that are different: an inline function is new on every render */
-  setIconCreateFunction(iconCreateFunction?: IconCreateFunction) {
-    const createIcon = iconCreateFunction ?? this._defaultIconCreateFunction;
-    const { singleMarkerMode } = this.options as L.MarkerClusterGroupOptions;
-
+  /**
+   * Redraws the icons that are different now. Not only for a new function: the same one can give
+   * another icon, e.g. when it reads the icons of the markers.
+   */
+  setIconCreateFunction(iconCreateFunction?: IconCreateFunction | null) {
     (this.options as L.MarkerClusterGroupOptions).iconCreateFunction =
-      createIcon;
-
-    if (this._topClusterLevel) {
-      this._updateClusterIcons(this._topClusterLevel, createIcon);
-    }
-
-    if (singleMarkerMode) {
-      this.eachLayer((layer) => {
-        if (layer instanceof L.Marker) {
-          this._updateSingleMarkerIcon(layer, createIcon);
-        }
-      });
-    }
+      iconCreateFunction ?? this._defaultIconCreateFunction;
+    this._areIconsOutdated = true;
+    this._scheduleUpdate();
   }
 
   // ========== Overrides of the private methods ==========
@@ -204,7 +204,7 @@ class ReactMarkerClusterGroup extends BaseMarkerClusterGroup {
 
   /** Adds one marker to the clusters. Called in every chunk, long after `addLayers` */
   override _addLayer(layer: L.Layer, zoom: number) {
-    if (this._removedLayers.has(layer)) {
+    if (!this._ownLayers.has(layer)) {
       return;
     }
 
@@ -230,7 +230,11 @@ class ReactMarkerClusterGroup extends BaseMarkerClusterGroup {
 
     // NOTE: the same, while its cluster is spread out: react-leaflet has moved the marker
     // back to its position. {_ignoreMove}: Leaflet.markercluster does so itself to close it
-    if (!this._ignoreMove && marker._preSpiderfyLatlng?.equals(latlng, 0)) {
+    if (
+      !this._ignoreMove &&
+      !marker.__dragStart &&
+      marker._preSpiderfyLatlng?.equals(latlng, 0)
+    ) {
       this._ignoreMove = true;
       marker.setLatLng(oldLatLng);
       this._ignoreMove = false;
@@ -250,11 +254,30 @@ class ReactMarkerClusterGroup extends BaseMarkerClusterGroup {
 
     // NOTE: the caller opens the popup again, for which the marker has to be on the map
     if (isPopupOpen && this._pendingLayers.delete(marker)) {
+      this._ownLayers.add(marker);
       super.addLayer(marker);
     }
   }
 
   // ========== Private ==========
+
+  /** Runs once, right after everything React does in this turn */
+  private _scheduleUpdate() {
+    if (this._isUpdateScheduled) {
+      return;
+    }
+
+    this._isUpdateScheduled = true;
+    queueMicrotask(() => {
+      this._isUpdateScheduled = false;
+      this._addPendingLayers();
+
+      if (this._areIconsOutdated) {
+        this._areIconsOutdated = false;
+        this._updateIcons();
+      }
+    });
+  }
 
   private _addPendingLayers() {
     if (this._pendingLayers.size > 0) {
@@ -274,18 +297,27 @@ class ReactMarkerClusterGroup extends BaseMarkerClusterGroup {
   }
 
   private _forgetLayers(layers: L.Layer[]) {
-    for (const layer of layers) {
+    for (const layer of [...layers, ...this._flattenLayers(layers)]) {
       this._pendingLayers.delete(layer);
-    }
-
-    for (const layer of this._flattenLayers(layers)) {
-      this._removedLayers.add(layer);
+      this._ownLayers.delete(layer);
     }
   }
 
-  private _restoreRemoved(layers: L.Layer[]) {
-    for (const layer of this._flattenLayers(layers)) {
-      this._removedLayers.delete(layer);
+  private _updateIcons() {
+    const { iconCreateFunction, singleMarkerMode } = this
+      .options as L.MarkerClusterGroupOptions;
+    const createIcon = iconCreateFunction ?? this._defaultIconCreateFunction;
+
+    if (this._topClusterLevel) {
+      this._updateClusterIcons(this._topClusterLevel, createIcon);
+    }
+
+    if (singleMarkerMode) {
+      this.eachLayer((layer) => {
+        if (layer instanceof L.Marker) {
+          this._updateSingleMarkerIcon(layer, createIcon);
+        }
+      });
     }
   }
 

@@ -28,6 +28,8 @@ interface MarkerClusterEventHandlerMap extends LeafletEventHandlerFnMap {
   clustermouseover?: MarkerClusterEventHandler | undefined;
   clustermouseout?: MarkerClusterEventHandler | undefined;
   clustercontextmenu?: MarkerClusterEventHandler | undefined;
+  spiderfied?: ((event: MarkerClusterSpiderfyEvent) => void) | undefined;
+  unspiderfied?: ((event: MarkerClusterSpiderfyEvent) => void) | undefined;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [eventType: string]: ((...args: any[]) => any) | undefined;
 }
@@ -64,9 +66,11 @@ interface MarkerClusterGroupProps {
 
   // ========== Look ==========
   /**
-   * Creates the icon of a cluster. A new function redraws the clusters whose icon is different.
+   * Creates the icon of a cluster. Called again when the group re-renders: clusters whose icon is
+   * different now are redrawn.
    */
-  iconCreateFunction?: ((cluster: MarkerCluster) => Icon | DivIcon) | undefined;
+  iconCreateFunction?:
+    ((cluster: MarkerCluster) => Icon | DivIcon) | null | undefined;
   /**
    * Shows the area a cluster covers when the mouse is over it.
    * @default true
@@ -97,7 +101,7 @@ interface MarkerClusterGroupProps {
    */
   maxClusterRadius?: number | ((zoom: number) => number) | undefined;
   /** From this zoom level on, markers are not clustered. */
-  disableClusteringAtZoom?: number | undefined;
+  disableClusteringAtZoom?: number | null | undefined;
   /**
    * Zooms to the markers of a clicked cluster.
    * @default true

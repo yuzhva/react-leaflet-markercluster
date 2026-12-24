@@ -2,9 +2,12 @@ import L from 'leaflet';
 
 type AnyIcon = L.Icon | L.DivIcon;
 
-/** `[40, 40]` and `L.point(40, 40)` are new objects each time an icon is created */
+/** `[40, 40]`, `L.point(40, 40)` and elements are new objects each time an icon is created */
 const isSameOption = (first: unknown, second: unknown) =>
   Object.is(first, second) ||
+  (first instanceof Node &&
+    second instanceof Node &&
+    first.isEqualNode(second)) ||
   ([first, second].every(
     (option) => Array.isArray(option) || option instanceof L.Point,
   ) &&
