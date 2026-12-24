@@ -175,6 +175,12 @@ pnpm lint
 
 The sources are in `src`, the examples in `.storybook`. Add a test for your change and open a pull request. Keep `src/__tests__/contract.test.tsx` passing: it tests what other developers rely on. Releases are published by the GitHub Actions workflow `publish-selected-package.yml`.
 
+## Sponsor
+
+<a href="https://mainset.io/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=react-leaflet-markercluster"><img src="./.github/mainset-logo.svg" alt="mainset" width="80" height="80"></a>
+
+**[mainset](https://mainset.io/?utm_source=github&utm_medium=readme&utm_campaign=react-leaflet-markercluster)**: enterprise software products users love.
+
 ## Special thanks
 
 [![Contributors](https://contributors-img.web.app/image?repo=yuzhva/react-leaflet-markercluster)](https://github.com/yuzhva/react-leaflet-markercluster/graphs/contributors)
