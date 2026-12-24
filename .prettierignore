@@ -1,6 +1,7 @@
 # general
 LICENSE
 .gitignore
+.gitkeep
 
 # package manager
 pnpm-lock.yaml
@@ -13,6 +14,7 @@ pnpm-lock.yaml
 dist
 storybook-static
 coverage
+storybook.lock
 
 # no parser for them
 *.txt

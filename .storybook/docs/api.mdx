@@ -1,0 +1,51 @@
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+
+import * as BasicStories from '../examples/basic.stories';
+
+<Meta
+  title="API"
+  summary="The props of MarkerClusterGroup, its ref, and which props can change after the first render."
+/>
+
+# API
+
+```tsx
+import MarkerClusterGroup from 'react-leaflet-markercluster';
+```
+
+`<MarkerClusterGroup>` goes into react-leaflet's `<MapContainer>`. Every [option of Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster#all-options) is a prop, and all of them are optional.
+
+## Props
+
+<ArgTypes of={BasicStories} />
+
+## Changing a prop
+
+Event handlers and `iconCreateFunction` can change at any time. All other options are read once, when the group is created. To change one later, change the `key` too, which creates a new group:
+
+```tsx
+<MarkerClusterGroup key={radius} maxClusterRadius={radius}>
+```
+
+## Ref
+
+`ref` gives the `L.MarkerClusterGroup` of Leaflet.markercluster, with [all of its methods](https://github.com/Leaflet/Leaflet.markercluster#methods). See the [example](?path=/story/examples--ref).
+
+```tsx
+import type L from 'leaflet';
+
+const groupRef = useRef<L.MarkerClusterGroup>(null);
+
+<MarkerClusterGroup ref={groupRef}>
+```
+
+## Types
+
+```tsx
+import type {
+  MarkerClusterEventHandler,
+  MarkerClusterEventHandlerMap,
+  MarkerClusterGroupProps,
+  MarkerClusterMouseEvent,
+} from 'react-leaflet-markercluster';
+```

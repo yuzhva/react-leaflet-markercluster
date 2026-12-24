@@ -3,8 +3,9 @@
   "compilerOptions": {
     "noEmit": true,
     "paths": {
-      "react-leaflet-markercluster": ["./src/index.mts"]
+      "react-leaflet-markercluster": ["./src/index.mts"],
+      "react-leaflet-markercluster/styles": ["./src/styles.types.mts"]
     }
   },
-  "include": ["src", ".storybook", "e2e"]
+  "include": ["src", ".storybook/**/*", "e2e"]
 }

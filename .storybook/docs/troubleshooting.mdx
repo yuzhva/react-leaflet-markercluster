@@ -1,0 +1,73 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+
+import fixMarkerImagesCode from '../fix-marker-images.ts?raw';
+
+<Meta
+  title="Troubleshooting"
+  summary="Invisible map, missing styles, broken marker images, props that don't update, server rendering, and upgrading from v2, v3 or v4 to v5."
+/>
+
+# Troubleshooting
+
+## The map is not visible
+
+It has no height. Set one on `<MapContainer>`, with `style={{ height: 500 }}` or in your CSS.
+
+## The map is in pieces, or the clusters are plain numbers
+
+A stylesheet is missing. Both are needed:
+
+```tsx
+import 'leaflet/dist/leaflet.css';
+import 'react-leaflet-markercluster/styles';
+```
+
+## The markers show a broken image
+
+A bundler (Vite, webpack, Next.js) moved Leaflet's images. Call this function once, before the first map:
+
+<Source code={fixMarkerImagesCode} language="typescript" />
+
+In Next.js an imported image is an object: use `iconUrl.src`, `iconRetinaUrl.src` and `shadowUrl.src`.
+
+## A changed prop does nothing
+
+Only event handlers and `iconCreateFunction` can change later. The other options are read once, when the group is created. Change the `key` with them:
+
+```tsx
+<MarkerClusterGroup key={radius} maxClusterRadius={radius}>
+```
+
+## Error: Map has no maxZoom specified
+
+The clusters are calculated for every zoom level, so there has to be a last one. Set `maxZoom` on the map:
+
+```tsx
+<MapContainer center={[51, 19]} zoom={4} maxZoom={18}>
+```
+
+A `<TileLayer>` before the group is enough too: its `maxZoom` is 18 by default.
+
+## Markers are created again, or popups close, on every change
+
+The markers have no stable key. Use an id from your data, not the index or a random value:
+
+```tsx
+<MarkerClusterGroup>
+  {places.map(({ id, position }) => (
+    <Marker key={id} position={position} />
+  ))}
+</MarkerClusterGroup>
+```
+
+## window is not defined
+
+Leaflet doesn't run on the server. [Load the map only in the browser](?path=/docs/getting-started--docs#nextjs-and-server-rendering).
+
+## Upgrading from v2, v3 or v4 to v5
+
+1. Upgrade to React 19 and [react-leaflet 5](https://github.com/PaulLeCam/react-leaflet/releases/tag/v5.0.0). For React 18 and react-leaflet 4, stay on `react-leaflet-markercluster@4`.
+2. Coming from v2? Upgrade your own react-leaflet code too: `<Map>` is now `<MapContainer>`, and `<Marker onClick>` is `<Marker eventHandlers={{ click }}>`.
+3. That's all. The props are the same, and so is the stylesheet: `react-leaflet-markercluster/dist/styles.min.css` still works next to the shorter `react-leaflet-markercluster/styles`.
+
+`onClusterClick` works again. In v3 and v4 only `onClick` did, and it still does.
