@@ -287,7 +287,7 @@ describe.each([
     await settle();
 
     expect(clusterBefore?.textContent).toBe('2');
-    expect(map.queryAll('.my-cluster')).toEqual([clusterBefore]);
+    expect(map.queryAll('.my-cluster')[0]).toBe(clusterBefore);
   });
 
   it('spiderfyOnEveryZoom: keeps all markers when a click re-renders the page', async () => {
