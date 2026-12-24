@@ -67,7 +67,8 @@ Leaflet doesn't run on the server. [Load the map only in the browser](?path=/doc
 ## Upgrading from v2, v3 or v4 to v5
 
 1. Upgrade to React 19 and [react-leaflet 5](https://github.com/PaulLeCam/react-leaflet/releases/tag/v5.0.0). For React 18 and react-leaflet 4, stay on `react-leaflet-markercluster@4`.
-2. Coming from v2? Upgrade your own react-leaflet code too: `<Map>` is now `<MapContainer>`, and `<Marker onClick>` is `<Marker eventHandlers={{ click }}>`.
-3. That's all. The props are the same, and so is the stylesheet: `react-leaflet-markercluster/dist/styles.min.css` still works next to the shorter `react-leaflet-markercluster/styles`.
+2. Coming from v2? Upgrade your own react-leaflet code too: `<Map>` is now `<MapContainer>`, `<Marker onClick>` is `<Marker eventHandlers={{ click }}>`, and `ref.current` is the Leaflet group itself, not `ref.current.leafletElement`.
+3. Did you install `leaflet.markercluster` only for this package? Remove it: `npm uninstall leaflet.markercluster`.
+4. That's all. The props are the same, and so is the stylesheet: `react-leaflet-markercluster/dist/styles.min.css` still works next to the shorter `react-leaflet-markercluster/styles`.
 
-`onClusterClick` works again. In v3 and v4 only `onClick` did, and it still does.
+`onClusterClick` works again. In v3 and v4 only `onClick` did, and it still does. TypeScript now checks the props, so it can report mistakes that it missed before.

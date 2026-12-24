@@ -111,7 +111,7 @@ interface MarkerClusterGroupProps {
 
   // ========== Spiderfying: spreading out markers that are too close to split by zooming ==========
   /**
-   * Spreads out a cluster clicked at the lowest zoom level.
+   * Spreads out a clicked cluster that zooming in can't split, e.g. of markers at the same place.
    * @default true
    */
   spiderfyOnMaxZoom?: boolean | undefined;

@@ -7,9 +7,6 @@ import 'react-leaflet-markercluster/styles';
 import { getExampleCode } from '../get-example-code';
 import preview from '../preview';
 
-// A constant: a new array on every render counts as a move, which closes the spread out markers
-const LONDON: [number, number] = [51.5074, -0.0901];
-
 function EventsExample() {
   const [messages, setMessages] = useState(['Click a cluster or a marker']);
 
@@ -42,9 +39,9 @@ function EventsExample() {
           <Marker position={[52.2297, 21.0122]} />
 
           {/* At the same place, so a click spreads them out */}
-          <Marker position={LONDON} />
-          <Marker position={LONDON} />
-          <Marker position={LONDON} />
+          <Marker position={[51.5074, -0.0901]} />
+          <Marker position={[51.5074, -0.0901]} />
+          <Marker position={[51.5074, -0.0901]} />
 
           {/* <Marker> and <Popup> have no `on...` props, only `eventHandlers` */}
           <Marker

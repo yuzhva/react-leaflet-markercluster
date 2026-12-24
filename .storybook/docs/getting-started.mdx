@@ -10,15 +10,16 @@ import fixMarkerImagesCode from '../fix-marker-images.ts?raw';
 
 # Getting started
 
-`react-leaflet-markercluster` groups the markers of a [react-leaflet](https://react-leaflet.js.org) map into clusters. It is a React wrapper of [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster), for react-leaflet 5 and React 19.
+`react-leaflet-markercluster` groups the markers of a [react-leaflet](https://react-leaflet.js.org) map into clusters. It is a React wrapper of [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster/tree/v1.5.3), for react-leaflet 5 and React 19.
 
 ## 1. Install
 
 ```bash
-npm install react-leaflet-markercluster react-leaflet leaflet leaflet.markercluster
+npm install react-leaflet-markercluster leaflet@1 react-leaflet@5
+npm install --save-dev @types/leaflet # for TypeScript
 ```
 
-The TypeScript types are included.
+`leaflet.markercluster` comes with this package, don't install it yourself.
 
 ## 2. Render a map
 

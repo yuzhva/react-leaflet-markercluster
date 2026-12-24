@@ -12,5 +12,9 @@ export default defineConfig([
       'react/react-in-jsx-scope': 'off',
     },
   },
-  globalIgnores(['storybook-static/**/*']),
+  globalIgnores([
+    'storybook-static',
+    '**/playwright-report',
+    '**/test-results',
+  ]),
 ]);

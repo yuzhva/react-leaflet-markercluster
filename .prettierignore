@@ -1,7 +1,6 @@
 # general
 LICENSE
 .gitignore
-.gitkeep
 
 # package manager
 pnpm-lock.yaml

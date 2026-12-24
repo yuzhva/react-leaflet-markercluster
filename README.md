@@ -85,7 +85,7 @@ const createClusterIcon = (cluster: L.MarkerCluster) =>
 />;
 ```
 
-The group clusters every layer that has a `getLatLng` method, like `<Marker>` and `<CircleMarker>`. Other layers, like `<Polygon>`, are shown without clustering. To cluster a polygon, [give it that method](https://github.com/yuzhva/react-leaflet-markercluster/blob/645bcad7b98e0ecf598c99543373aeeb9c8b301f/.storybook/examples/region.jsx#L13-L45).
+The group clusters `<Marker>` and `<CircleMarker>`. Other layers, like `<Polygon>`, are shown without clustering. To cluster them too, see the [Regions example](https://yuzhva.github.io/react-leaflet-markercluster/?path=/story/examples--regions).
 
 ## Events
 
