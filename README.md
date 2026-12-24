@@ -173,7 +173,7 @@ pnpm test
 pnpm lint
 ```
 
-The sources are in `src`, the examples in `.storybook`. Add a test for your change and open a pull request. Keep `src/__tests__/contract.test.tsx` passing: it tests what other developers rely on. Releases are published by the GitHub Actions workflow `publish.yml`.
+The sources are in `src`, the examples in `.storybook`. Add a test for your change and open a pull request. Keep `src/__tests__/contract.test.tsx` passing: it tests what other developers rely on. Releases are published by the GitHub Actions workflow `publish-selected-package.yml`.
 
 ## Special thanks
 
