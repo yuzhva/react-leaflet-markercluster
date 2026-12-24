@@ -1,0 +1,129 @@
+name: Publish package
+
+# Manual only: Actions → Publish package → Run workflow, from
+#   main              x.y.z       → npm dist-tag `latest`
+#   any other branch  x.y.z-rc.N  → npm dist-tag `next`
+# The version is the one in package.json on that branch.
+# NOTE: npmjs.com trusts this file by its name: renaming it breaks publishing
+# until the package's Trusted Publisher settings name the new one.
+on:
+  workflow_dispatch:
+
+run-name: Publish from ${{ github.ref_name }}
+
+# One publish at a time; a newer run waits instead of cancelling one under way
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    # Trusted publishing for npm packages
+    # https://docs.npmjs.com/trusted-publishers
+    permissions:
+      contents: read
+      id-token: write # Required for OIDC (Trusted Publishing)
+
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      is-prerelease: ${{ steps.release.outputs.is-prerelease }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # First, so that a wrong version stops the run in seconds
+      - name: Check version and choose dist-tag
+        id: release
+        run: |
+          NAME="$(jq -r .name package.json)"
+          VERSION="$(jq -r .version package.json)"
+
+          if [ "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH" ]; then
+            DIST_TAG=latest
+            IS_PRERELEASE=false
+            if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::\"$DEFAULT_BRANCH\" publishes to \"latest\", so the version must be x.y.z without a suffix (example: 1.2.3). package.json has $VERSION"
+              exit 1
+            fi
+          else
+            DIST_TAG=next
+            IS_PRERELEASE=true
+            if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]; then
+              echo "::error::Only \"$DEFAULT_BRANCH\" publishes to \"latest\". On any other branch the version must be x.y.z-rc.N (example: 1.2.3-rc.1). package.json has $VERSION"
+              exit 1
+            fi
+          fi
+
+          # Any answer but "not found" stops the run: npm being down is no proof that the version is free
+          STATUS="$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$NAME/$VERSION")"
+          if [ "$STATUS" = 200 ]; then
+            echo "::error::$NAME@$VERSION is already on npm. Raise the version in package.json"
+            exit 1
+          elif [ "$STATUS" != 404 ]; then
+            echo "::error::Could not check whether $NAME@$VERSION is on npm: the registry answered $STATUS"
+            exit 1
+          fi
+
+          echo "$NAME@$VERSION goes to \"$DIST_TAG\""
+          {
+            echo "version=$VERSION"
+            echo "dist-tag=$DIST_TAG"
+            echo "is-prerelease=$IS_PRERELEASE"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+      - uses: ./.github/actions/install-and-cache-dependencies
+        with:
+          node-registry-url: 'https://registry.npmjs.org/'
+          # NOTE: a poisoned cache could run code in the one job npm trusts
+          cache: 'false'
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Test
+        run: pnpm run test
+
+      - name: Publish
+        run: pnpm publish --tag "$DIST_TAG" --access public --no-git-checks
+        env:
+          DIST_TAG: ${{ steps.release.outputs.dist-tag }}
+
+  # After npm has the package, and in a job of its own: if only this one fails,
+  # "Re-run failed jobs" creates the release without publishing again.
+  release:
+    name: Create GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write # Required for creating the tag and the release
+
+    # NOTE: GitHub refuses this when the branch changes .github/workflows
+    # compared to the default branch: GITHUB_TOKEN can't be given that permission.
+    steps:
+      - name: Create GitHub release
+        run: |
+          TAG="v$VERSION"
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --prerelease="$IS_PRERELEASE" \
+            --notes "What changed: [CHANGELOG.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.publish.outputs.version }}
+          IS_PRERELEASE: ${{ needs.publish.outputs.is-prerelease }}
