@@ -10,7 +10,8 @@ type IconCreateFunction = NonNullable<
 type PropHandlers = Record<string, L.LeafletEventHandlerFn>;
 
 type MarkerMoveEvent = {
-  target: L.Marker;
+  /** `_preSpiderfyLatlng`: its position, while a spread out cluster shows it at another one */
+  target: L.Marker & { _preSpiderfyLatlng?: L.LatLng };
   oldLatLng: L.LatLng;
   latlng: L.LatLng;
 };
@@ -26,6 +27,7 @@ type ClusterInternals = {
 type GroupInternals = {
   _map: L.Map | null;
   _needsClustering: L.Layer[];
+  _ignoreMove?: boolean;
   _topClusterLevel?: L.MarkerCluster & ClusterInternals;
   _defaultIconCreateFunction: IconCreateFunction;
   _generateInitialClusters(): void;
@@ -220,7 +222,21 @@ class ReactMarkerClusterGroup extends BaseMarkerClusterGroup {
     // NOTE: `position={[lat, lng]}` is a new array on every render, so react-leaflet "moves" the
     // marker to where it is. Moving is removing and adding again, which closes its popup.
     // Exactly equal: the marker is found again by its coordinates.
-    if (event.oldLatLng.equals(event.latlng, 0)) {
+    const { target: marker, oldLatLng, latlng } = event;
+
+    if (oldLatLng.equals(latlng, 0)) {
+      return;
+    }
+
+    // NOTE: the same, while its cluster is spread out: react-leaflet has moved the marker
+    // back to its position. {_ignoreMove}: Leaflet.markercluster does so itself to close it
+    if (!this._ignoreMove && marker._preSpiderfyLatlng?.equals(latlng, 0)) {
+      this._ignoreMove = true;
+      marker.setLatLng(oldLatLng);
+      this._ignoreMove = false;
+      // for the listeners after this one: an open popup follows its marker
+      event.latlng = oldLatLng;
+
       return;
     }
 

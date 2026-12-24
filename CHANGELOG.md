@@ -9,6 +9,7 @@ For react-leaflet 5 and React 19, like 5.0.0-rc.0. The component is rewritten, i
 - `onClusterClick`, `onClusterMouseOver`, `onClusterMouseOut`, `onSpiderfied`, `onUnspiderfied` and `onAnimationEnd` are called. Before, they were silently ignored, and only the short names like `onClick` worked ([#142](https://github.com/yuzhva/react-leaflet-markercluster/issues/142)).
 - Removed markers don't stay on the map ([#220](https://github.com/yuzhva/react-leaflet-markercluster/issues/220)).
 - A popup stays open when the page re-renders or its marker moves ([#225](https://github.com/yuzhva/react-leaflet-markercluster/issues/225)).
+- A cluster that is spread out into its markers stays so when the page re-renders.
 - A new event handler replaces the old one. Before, the first `onClick` was called forever, with its old props and state.
 - A new `iconCreateFunction` redraws the clusters ([#115](https://github.com/yuzhva/react-leaflet-markercluster/issues/115)).
 - `chunkedLoading` also works for markers that are added later ([#76](https://github.com/yuzhva/react-leaflet-markercluster/issues/76)).

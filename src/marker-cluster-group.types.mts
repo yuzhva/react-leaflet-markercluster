@@ -34,8 +34,9 @@ interface MarkerClusterEventHandlerMap extends LeafletEventHandlerFnMap {
 
 interface MarkerClusterGroupProps {
   /**
-   * The markers to cluster: `<Marker>`, or any layer that has a `getLatLng` method. Other layers,
-   * like `<Polygon>`, are shown on the map without being clustered.
+   * The markers to cluster: `<Marker>`, `<CircleMarker>`, or your own layer that has a marker's
+   * `getLatLng`, `setLatLng` and `_latlng`. Other layers, like `<Polygon>`, are shown on the map
+   * without being clustered.
    */
   children?: ReactNode;
 

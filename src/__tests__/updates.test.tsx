@@ -136,6 +136,117 @@ describe.each([
     expect(new Set(map.getMarkerIcons())).toEqual(new Set(iconsBefore));
   });
 
+  describe.each([
+    ['animated', true],
+    ['not animated', false],
+  ])('a spread out cluster, %s', (_animation, animate) => {
+    const renderSpreadOut = async () => {
+      const ref = createGroupRef();
+      const handleUnspiderfied = vi.fn();
+      const withPositions = (...positions: L.LatLngTuple[]) => (
+        <MarkerClusterGroup
+          ref={ref}
+          animate={animate}
+          onUnspiderfied={handleUnspiderfied}
+        >
+          {positions.map((position, index) => (
+            <Marker
+              key={index}
+              position={copy(position)}
+              title={`Marker ${index}`}
+            >
+              <Popup>Hello</Popup>
+            </Marker>
+          ))}
+        </MarkerClusterGroup>
+      );
+      const map = await renderMap(
+        withPositions(LONDON, LONDON, LONDON),
+        renderOptions,
+      );
+
+      map.getClusterIcons()[0]?.click();
+      await settle(300);
+      expect(map.getMarkerIcons(), 'the click spreads it out').toHaveLength(3);
+
+      return { ...map, ref, withPositions, handleUnspiderfied };
+    };
+
+    it('stays so when the page re-renders', async () => {
+      const map = await renderSpreadOut();
+      const getPlaces = () =>
+        map.getMarkerIcons().map((icon) => icon.style.transform);
+      const placesBefore = getPlaces();
+
+      await map.update(map.withPositions(LONDON, LONDON, LONDON));
+      await settle(300);
+
+      expect(new Set(placesBefore).size).toBe(3);
+      expect(getPlaces()).toEqual(placesBefore);
+      expect(map.handleUnspiderfied).not.toHaveBeenCalled();
+
+      map.getMap().fire('click');
+      await settle(300);
+
+      expect(map.handleUnspiderfied).toHaveBeenCalledTimes(1);
+      expect(map.getMarkerIcons()).toHaveLength(0);
+      expect(map.getClusterIcons()[0]?.textContent).toBe('3');
+
+      for (const layer of map.ref.current!.getLayers()) {
+        expect((layer as L.Marker).getLatLng().equals(LONDON, 0)).toBe(true);
+      }
+    });
+
+    it('keeps the popup of its marker open when the page re-renders', async () => {
+      const map = await renderSpreadOut();
+
+      map.queryAll('[title="Marker 1"]')[0]?.click();
+      await settle();
+      await map.update(map.withPositions(LONDON, LONDON, LONDON));
+      await settle(300);
+
+      const marker = map.ref
+        .current!.getLayers()
+        .find((layer) => layer.isPopupOpen()) as L.Marker | undefined;
+
+      expect(map.getPopups()).toHaveLength(1);
+      expect(marker?.options.title).toBe('Marker 1');
+      expect(marker?.getPopup()?.getLatLng()).toEqual(marker?.getLatLng());
+    });
+
+    it('closes when one of its markers moves away', async () => {
+      const map = await renderSpreadOut();
+
+      await map.update(map.withPositions(LONDON, WARSAW, LONDON));
+      await settle(300);
+
+      expect(map.getClusterIcons().map((icon) => icon.textContent)).toEqual([
+        '2',
+      ]);
+      expect(map.getMarkerIcons().map((icon) => icon.title)).toEqual([
+        'Marker 1',
+      ]);
+      expect(
+        map.queryAll('.leaflet-overlay-pane path'),
+        'no lines are left',
+      ).toHaveLength(0);
+    });
+
+    it('closes when a marker is added to it or removed', async () => {
+      const map = await renderSpreadOut();
+
+      await map.update(map.withPositions(LONDON, LONDON, LONDON, LONDON));
+      await settle(300);
+      expect(map.getClusterIcons()[0]?.textContent).toBe('4');
+
+      await map.update(map.withPositions(LONDON, LONDON));
+      await settle(300);
+
+      expect(map.getClusterIcons()[0]?.textContent).toBe('2');
+      expect(map.ref.current?.getLayers()).toHaveLength(2);
+    });
+  });
+
   it('moves a marker into a cluster', async () => {
     const ref = createGroupRef();
     const withPosition = (position: L.LatLngTuple) => (
