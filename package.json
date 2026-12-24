@@ -1,6 +1,6 @@
 {
   "name": "react-leaflet-markercluster",
-  "version": "5.0.1-rc.0",
+  "version": "5.0.1",
   "description": "React wrapper of Leaflet.markercluster for react-leaflet",
   "homepage": "https://yuzhva.github.io/react-leaflet-markercluster/",
   "bugs": {
