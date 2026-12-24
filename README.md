@@ -177,7 +177,14 @@ The sources are in `src`, the examples in `.storybook`. Add a test for your chan
 
 ## Sponsor
 
-<a href="https://mainset.io/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=react-leaflet-markercluster"><img src="./.github/mainset-logo.svg" alt="" width="48" height="48" align="middle"></a> <a href="https://mainset.io/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=react-leaflet-markercluster"><b>mainset</b></a> - enterprise software products users love.
+<p align="center">
+  <a href="https://mainset.io/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=react-leaflet-markercluster">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./.github/sponsor-dark.svg">
+      <img src="./.github/sponsor-light.svg" alt="mainset - enterprise software products users love" width="570">
+    </picture>
+  </a>
+</p>
 
 ## Special thanks
 
