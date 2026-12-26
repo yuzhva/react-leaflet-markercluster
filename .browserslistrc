@@ -1,0 +1,6 @@
+# What @react-leaflet/core itself needs: it ships ES2020 (`?.`, `??`)
+chrome >= 80
+edge >= 80
+firefox >= 74
+safari >= 13.1
+ios_saf >= 13.4
