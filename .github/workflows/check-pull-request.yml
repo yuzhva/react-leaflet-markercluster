@@ -30,7 +30,7 @@ jobs:
         run: pnpm run lint
 
       - name: Type check
-        run: pnpm exec tsc --noEmit -p tsconfig.json
+        run: pnpm exec ms-cli source-code --exec check
 
   package:
     name: Build and test the package

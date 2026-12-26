@@ -8,14 +8,6 @@ const generatedConfig = generateWebPackageRslibConfig({
     // !IMPORTANT: the preset bundles `dependencies`. A copy of @react-leaflet/core inside the
     // package has a React context of its own, which no <MapContainer> provides
     autoExternal: { dependencies: true },
-    // What @react-leaflet/core itself needs: it ships ES2020 (`?.`, `??`)
-    overrideBrowserslist: [
-      'chrome >= 80',
-      'edge >= 80',
-      'firefox >= 74',
-      'safari >= 13.1',
-      'ios_saf >= 13.4',
-    ],
   },
 });
 
